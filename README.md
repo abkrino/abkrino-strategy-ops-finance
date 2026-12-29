@@ -6,6 +6,19 @@
 
 ---
 
+
+## 💻 التحميل المباشر للأنظمة الثلاثة (`Windows` • `macOS` • `Linux`)
+
+| نظام التشغيل | صيغة الحزمة الرسمية | رابط التحميل المباشر (`Release v1.0.0`) |
+|:---|:---|:---|
+| 🪟 **Windows (7 / 8 / 10 / 11)** | Native `.EXE` (`Eco-Lite < 100 KB`) | [تحميل `abkrino-strategy-ops-finance.exe`](https://github.com/abkrino/abkrino-strategy-ops-finance/releases/download/v1.0.0/abkrino-strategy-ops-finance.exe) |
+| 🍎 **macOS (Apple Silicon & Intel)** | Universal `.DMG` (`arm64 + x86_64`) | [تحميل `abkrino-strategy-ops-finance-macos-universal.dmg`](https://github.com/abkrino/abkrino-strategy-ops-finance/releases/download/v1.0.0/abkrino-strategy-ops-finance-macos-universal.dmg) |
+| 🐧 **Linux (Ubuntu / Fedora / Arch)** | Portable `.AppImage` & `.DEB` | [تحميل `abkrino-strategy-ops-finance-linux-x86_64.AppImage`](https://github.com/abkrino/abkrino-strategy-ops-finance/releases/download/v1.0.0/abkrino-strategy-ops-finance-linux-x86_64.AppImage) · [`.deb`](https://github.com/abkrino/abkrino-strategy-ops-finance/releases/download/v1.0.0/abkrino-strategy-ops-finance-linux.deb) |
+
+> **ملاحظة لمستخدمي macOS:** عند فتح النسخة المفتوحة المصدر لأول مرة، اضغط بزر الماوس الأيمن (`Right-Click / Control-Click`) على التطبيق واختر **`Open`** لتجاوز تنبيه Gatekeeper، وسيعمل فوراً 100% أوفلاين.
+
+---
+
 ## ✨ مميزات الحزمة (`v1.0.0`)
 - **📘 شرح وافٍ بالمصري الدغري قبل الاستخدام:** كل أداة تشرح بوضوح قبل إدخال أي رقم: **(بتستخدم إزاي؟ • بتستخدم في إيه وأمتى؟ • مثال عملي سريع من السوق المصري)**.
 - **📊 تقرير تشخيصي شامل بعد الاستخدام:** مؤشرات رقمية دقيقة بالجنيه المصري + التشخيص الجذري + خطة عمل تنفيذية من 3 خطوات.

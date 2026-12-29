@@ -1,0 +1,51 @@
+name: Build Tri-OS Releases (Windows + macOS + Linux)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Universal macOS .DMG
+        run: |
+          chmod +x macos/build-macos.sh
+          ./macos/build-macos.sh
+      - name: Upload macOS .DMG Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-dmg
+          path: dist_macos/abkrino-strategy-ops-finance-macos-universal.dmg
+      - name: Attach macOS .DMG to v1.0.0 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload v1.0.0 dist_macos/abkrino-strategy-ops-finance-macos-universal.dmg --clobber
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Linux .AppImage & .DEB
+        run: |
+          chmod +x linux/build-linux.sh
+          ./linux/build-linux.sh
+      - name: Upload Linux Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: |
+            dist_linux/abkrino-strategy-ops-finance-linux-x86_64.AppImage
+            dist_linux/abkrino-strategy-ops-finance-linux.deb
+      - name: Attach Linux Packages to v1.0.0 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload v1.0.0 dist_linux/abkrino-strategy-ops-finance-linux-x86_64.AppImage dist_linux/abkrino-strategy-ops-finance-linux.deb --clobber

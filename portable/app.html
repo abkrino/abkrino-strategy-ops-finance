@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>برنامج عبقرينو للتحليل الاستراتيجي والتشغيل والماليات — ABKRINO Offline-First Suite v1.0.0</title>
+<style>
+  :root {
+    --bg-deep: #06111a;
+    --bg-side: #081723;
+    --bg-card: #0c2030;
+    --bg-elev: #10293d;
+    --bg-inp: #051018;
+    --bg-rep: #081d2b;
+    --border: #1c384e;
+    --accent: #10B981;
+    --teal: #2fd6bd;
+    --amber: #f4a340;
+    --txt: #f1f7fb;
+    --muted: #9fb8c8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg-deep); color: var(--txt);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Geeza Pro", "Cairo", Tahoma, sans-serif;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    background: var(--bg-side); border-bottom: 1px solid var(--border);
+    padding: 13px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .pills { display: flex; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+  .pill {
+    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    background: rgba(47, 214, 189, 0.13); color: var(--teal); border: 1px solid rgba(47, 214, 189, 0.28);
+  }
+  .pill.acc { background: rgba(244, 163, 64, 0.15); color: var(--amber); border-color: rgba(244, 163, 64, 0.32); }
+  header h1 { margin: 0; font-size: 19px; font-weight: 800; }
+  header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .layout { flex: 1; display: grid; grid-template-columns: 320px 1fr; overflow: hidden; }
+  aside {
+    background: var(--bg-side); border-left: 1px solid var(--border);
+    padding: 14px; overflow-y: auto;
+  }
+  .tool-item {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 12px; margin-bottom: 8px; cursor: pointer; transition: 0.15s;
+  }
+  .tool-item:hover, .tool-item.active {
+    background: var(--bg-elev); border-color: var(--accent);
+  }
+  .tool-item strong { display: block; font-size: 13.5px; line-height: 1.4; }
+  .tool-item span { display: block; font-size: 11.5px; color: var(--accent); margin-top: 4px; }
+  main { padding: 20px 24px; overflow-y: auto; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 16px;
+  }
+  .guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .guide-box {
+    background: var(--bg-inp); border: 1px solid var(--border); border-radius: 9px; padding: 11px;
+  }
+  .guide-box h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--amber); }
+  .guide-box p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--txt); }
+  .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  .field input {
+    width: 100%; background: var(--bg-inp); color: var(--txt); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 11px; font-size: 13.5px; font-family: inherit;
+  }
+  .field input:focus { outline: none; border-color: var(--teal); }
+  .btn {
+    border: 1px solid var(--border); border-radius: 9px; padding: 10px 16px;
+    font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+  }
+  .btn-calc { width: 100%; background: var(--teal); color: #04141d; border: none; font-size: 15px; margin-top: 12px; padding: 12px; }
+  .btn-amber { background: var(--amber); color: #05121b; border: none; }
+  .btn-ghost { background: var(--bg-elev); color: var(--teal); }
+  .report-card {
+    background: var(--bg-rep); border: 1.5px solid var(--teal); border-radius: 12px;
+    padding: 18px; display: none;
+  }
+  .report-card.show { display: block; }
+  .metric-row {
+    background: var(--bg-card); border-right: 3.5px solid var(--amber);
+    border-radius: 6px; padding: 9px 12px; margin-bottom: 7px; font-size: 13.5px; font-weight: 600;
+  }
+  footer {
+    background: var(--bg-side); border-top: 1px solid var(--border);
+    padding: 7px 18px; font-size: 11.5px; color: var(--muted);
+  }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { max-height: 190px; border-left: none; border-bottom: 1px solid var(--border); }
+    .guide-grid, .fields-grid { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { height: auto; overflow: visible; background: #fff; color: #0f172a; }
+    header, aside, #inputCardBox, #repActionsBar, footer { display: none !important; }
+    main { padding: 0; overflow: visible; }
+    .card, .report-card { background: #fff !important; color: #0f172a !important; border: 1.5px solid #0d9488 !important; }
+    .guide-box, .metric-row { background: #f8fafc !important; color: #0f172a !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="pills">
+      <span class="pill acc">⚡ 100% OFFLINE-FIRST • بدون كارت فكة</span>
+      <span class="pill" id="countPill"></span>
+    </div>
+    <h1>برنامج عبقرينو للتحليل الاستراتيجي والتشغيل والماليات</h1>
+    <p>15 أداة تنفيذية: SWOT • PESTEL • Porter 5 • الفجوة • Lean Canvas • نقطة التعادل • ROI • الميزانية والتدفقات • RACI • المخاطر</p>
+  </div>
+  <a href="https://www.abkrino.app/store.html?tab=free" target="_blank" rel="noopener" class="btn btn-ghost" style="text-decoration:none;">🌐 متجر أنظمة ABKRINO</a>
+</header>
+
+<div class="layout">
+  <aside id="sidebarList"></aside>
+  <main id="mainPane">
+    <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px;" id="tBadge"></div>
+    <h2 style="margin:0 0 14px;font-size:21px;" id="tTitle"></h2>
+
+    <div class="card">
+      <strong style="color:var(--teal);font-size:14.5px;">📘 دليل فهم واستخدام الأداة قبل الإدخال (بالمصري الدغري):</strong>
+      <div class="guide-grid">
+        <div class="guide-box"><h4>🛠️ بتستخدم إزاي؟</h4><p id="gHow"></p></div>
+        <div class="guide-box"><h4>🎯 بتستخدم في إيه وأمتى؟</h4><p id="gWhen"></p></div>
+        <div class="guide-box"><h4>💡 مثال عملي سريع من السوق:</h4><p id="gEx"></p></div>
+      </div>
+    </div>
+
+    <div class="card" id="inputCardBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong style="font-size:14.5px;">✍️ أدخل أرقام وبيانات نشاطك (يدعم الأرقام العربي والإنجليزي):</strong>
+        <button type="button" class="btn btn-ghost" style="color:var(--amber);padding:6px 12px;font-size:12px;" onclick="fillSample()">⚡ تعبئة مثال عملي سريع</button>
+      </div>
+      <div class="fields-grid" id="fieldsHost"></div>
+      <button type="button" class="btn btn-calc" onclick="runCalc()">📊 احسب وطلّع التقرير التشخيصي الشامل الآن</button>
+    </div>
+
+    <div class="report-card" id="reportCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+        <strong style="color:var(--teal);font-size:16px;">📋 التقرير التشخيصي الشامل وخطة العمل الموصى بها:</strong>
+        <span class="pill acc" id="rHealth"></span>
+      </div>
+      <div id="rMetrics"></div>
+      <h4 style="color:var(--amber);margin:12px 0 5px;font-size:13.5px;">🔍 التشخيص الجذري لحالة نشاطك:</h4>
+      <p id="rDiag" style="margin:0 0 12px;font-size:13.5px;line-height:1.75;"></p>
+      <h4 style="color:var(--teal);margin:0 0 6px;font-size:13.5px;">✅ خطة العمل التنفيذية الموصى بها (3 خطوات):</h4>
+      <ol id="rSteps" style="margin:0 0 14px;padding-right:20px;font-size:13px;line-height:1.8;"></ol>
+      <div id="repActionsBar" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-amber" onclick="window.print()">🖨️ حفظ / طباعة التقرير PDF</button>
+        <button type="button" class="btn btn-ghost" onclick="copyToAbkrino()">🤖 نسخ وإرسال التقرير لعبقرينو</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer id="statusBar">⚡ يعمل 100% أوفلاين على جهازك (0 MB سحب إنترنت) • معمارية Eco-Lite للأجهزة الخفيفة • ABKRINO Multi-OS (Windows • macOS • Linux) v1.0.0</footer>
+
+<script>
+const TOOLS = [{"id": "break_even", "badge": "حاسبة مالية إلزامية لكل محل ومصنع", "titleAr": "حاسبة نقطة التعادل (Break-Even — امتى تغطي مصاريفك وتكسب؟)", "titleEn": "Break-Even Point Calculator", "howToUse": "دخّل إجمالي مصاريفك الثابتة شهرياً (إيجار + كهرباء + رواتب)، ومتوسط سعر بيع الفاتورة أو القطعة، وتكلفتها المباشرة عليك.", "whenToUse": "لما تلاقي نفسك بتبيع طول الشهر بس مش عارف إنت كسبان كام صافي ولا محتاج تبيع بكام كل يوم عشان تغطي الإيجار والمرتبات الأول.", "exampleAr": "محل مصاريفه الثابتة 21,000 ج.م، ومتوسط الفاتورة 400 ج.م وتكلفتها 260 ج.م: طلع محتاج 150 فاتورة في الشهر (يعني 6 فواتير يومياً) وبعد الفاتورة الـ 6 كل يوم يبدأ المكسب الصافي!", "calcType": "break_even", "fields": [{"key": "fixed_costs_egp", "label": "1. إجمالي المصاريف الثابتة شهرياً (إيجار + رواتب + مرافق) ج.م", "type": "number", "default": "21000"}, {"key": "unit_price_egp", "label": "2. متوسط سعر بيع القطعة أو الفاتورة الواحدة (ج.م)", "type": "number", "default": "400"}, {"key": "unit_cost_egp", "label": "3. التكلفة المباشرة للبضاعة/الخامة في القطعة أو الفاتورة (ج.م)", "type": "number", "default": "260"}], "steps": ["اليوم: علّق رقم «فواتير التعادل اليومي» قدام عينك عشان تعرف كل يوم العصر إنت غطيت مصاريف يومك ولا لسه.", "هذا الأسبوع: امنع أي خصم عشوائي من الدرج أو هالك غير مسجل لأنه بيرفع نقطة التعادل عليك في الخفاء.", "خلال 30 يوم: ارفع متوسط الفاتورة بمنتج إضافي مكمل لتقليل عدد الفواتير اللازمة للتعادل."]}, {"id": "roi_calc", "badge": "احسب جدوى أي خطوة بالورقة والقلم", "titleAr": "حاسبة العائد على الاستثمار وفترة الاسترداد (ROI & Payback)", "titleEn": "ROI & Payback Days Calculator", "howToUse": "دخّل المبلغ اللي ناوي تستثمره في سيستم أو معدة أو أتمتة، والتوفير أو الربح الشهري المتوقع منها.", "whenToUse": "قبل ما تدفع جنيه في أي برنامج أو تطوير في شغلك عشان تتأكد هيرجّع تمنه في كام يوم بالظبط وكام صافي ربحك منه في السنة.", "exampleAr": "سيستم كاشير ومخازن بـ 5,900 ج.م بيمنع عجز وهالك وبيرفع الكفاءة بـ 4,500 ج.م شهرياً: بيسترد تمنه بالكامل في 39 يوم فقط ويحقق +48,100 ج.م صافي في أول سنة!", "calcType": "roi_calc", "fields": [{"key": "investment_egp", "label": "1. مبلغ الاستثمار في النظام أو التطوير (ج.م)", "type": "number", "default": "5900"}, {"key": "monthly_saved_or_gained_egp", "label": "2. التوفير الشهري من منع الهالك/العجز + الربح الإضافي (ج.م)", "type": "number", "default": "4500"}], "steps": ["اليوم: قارن تكلفة الاستثمار بتكلفة «عدم اتخاذ القرار» (النزيف الشهري المستمر لو أجّلت شهر كمان).", "هذا الأسبوع: ابدأ بالتنفيذ وقِس التوفير الفعلي أسبوعاً بأسبوع مقارنةً بالشهر السابق.", "خلال 30 يوم: وجّه جزءاً من الوفر المحقق لتطوير الحلقة التالية في شركتك بتمويل ذاتي 100%."]}, {"id": "budget_cashflow", "badge": "حماية السيولة ومنع أزمة آخر الشهر", "titleAr": "تخطيط الميزانية والتدفقات النقدية (Budget & Cash-Flow Runway)", "titleEn": "Monthly Budget & Cash-Flow Analyzer", "howToUse": "دخّل التحصيل النقدي الفعلي شهرياً، والمصروفات التشغيلية وشراء البضاعة، والمديونيات الآجلة اللي ليك بره عند العملاء، والسيولة المتاحة حالياً.", "whenToUse": "لما تشوف أرباح حلوة على الورق بس الخزنة فاضية وقت دفع الإيجار والموردين بسبب البيع الآجل وتأخر التحصيل.", "exampleAr": "شركة تحصيلها الكاش 85,000 ج.م ومصروفاتها 78,000 ج.م وليها بره 45,000 ج.م آجل متأخر: الأداة بتحسب صافي التدفق الكاش الحقيقي وعدد شهور الأمان وخطة تحصيل المديونيات.", "calcType": "budget_cashflow", "fields": [{"key": "cash_in_egp", "label": "1. إجمالي الكاش المحصّل فعلياً في الشهر (ج.م)", "type": "number", "default": "85000"}, {"key": "cash_out_egp", "label": "2. إجمالي المصروفات والمدفوعات النقدية شهرياً (ج.م)", "type": "number", "default": "78000"}, {"key": "overdue_ar_egp", "label": "3. إجمالي المديونيات المتأخرة ليك عند العملاء بره (ج.م)", "type": "number", "default": "45000"}, {"key": "cash_reserve_egp", "label": "4. السيولة الاحتياطية الموجودة في الخزنة/البنك حالياً (ج.م)", "type": "number", "default": "40000"}], "steps": ["اليوم: افصل تماماً بين «مبيعات على الورق» و«كاش دخل الخزنة فعلاً» — السيولة هي أكسجين الشركة.", "هذا الأسبوع: شغّل جدول تذكير وتحصيل منظم للمديونيات المتأخرة لاسترداد 30% منها هذا الشهر.", "خلال 30 يوم: طبّق قاعدة تجنيب نسبة ربح ثابتة أول الشهر قبل التوسع في مصروفات غير ضرورية."]}, {"id": "gap_analysis", "badge": "تفكيك التارجت الشهري لخطوة يومية", "titleAr": "تحليل الفجوة الرقمية والمالية (Gap Analysis)", "titleEn": "Revenue & Target Gap Calculator", "howToUse": "دخّل صافي دخلك الشهري الحالي، والهدف الشهري اللي عايز توصله، ومتوسط صافي ربحك في البيعة الواحدة.", "whenToUse": "لما يكون عندك هدف دخل كبير (زي 50,000 أو 100,000 ج.م شهرياً) وحاسس الرقم ضخم، فتفككه لعدد بيعات يومية بسيطة قابلة للتنفيذ.", "exampleAr": "صاحب مشروع بيكسب 20,000 ج.م وعايز يوصل 50,000 ج.م بربح 500 ج.م في البيعة: الفجوة 30,000 ج.م = محتاج +2.3 بيعة إضافية في اليوم بس!", "calcType": "gap_analysis", "fields": [{"key": "current_monthly_egp", "label": "1. صافي الدخل أو المبيعات الشهرية الحالية (ج.م)", "type": "number", "default": "20000"}, {"key": "target_monthly_egp", "label": "2. الهدف الشهري المطلوب الوصول إليه (ج.م)", "type": "number", "default": "50000"}, {"key": "profit_per_sale_egp", "label": "3. متوسط صافي ربح البيعة أو التعاقد الواحد (ج.م)", "type": "number", "default": "500"}], "steps": ["اليوم: حوّل التارجت الشهري الكبير إلى «تارجت بيعات يومي صغير» يتابعه الفريق كل يوم بدون رهبة.", "هذا الأسبوع: امنع ضياع العملاء الجاهزين عبر الرد والمتابعة الآلية لسد نص الفجوة من نفس ترافيكك الحالي.", "خلال 30 يوم: راجع نسبة الإغلاق الأسبوعية وعدّل العرض للوصول للهدف الكامل بثبات."]}, {"id": "swot", "badge": "بوصلة القرار الاستراتيجي", "titleAr": "تحليل SWOT الرباعي لنشاطك (القوة • الضعف • الفرص • التهديدات)", "titleEn": "SWOT Strategic Matrix", "howToUse": "اكتب أهم نقطة قوة عندك، وأكبر نقطة ضعف معطلاك داخلياً، وأقرب فرصة في السوق، وأخطر تهديد قلقان منه.", "whenToUse": "قبل اتخاذ قرار توسع أو بداية ربع سنة جديد أو مراجعة وضع شركتك وسط تغيرات السوق.", "exampleAr": "مصنع قوته جودة المنتج، وضعفه غياب التسويق الأونلاين، والفرصة التوريد للمحافظات: الخطة ربطت نقطة القوة بالفرصة مباشرة مع سد نقطة الضعف بصفحة وكتالوج واتساب آلي.", "calcType": "swot", "fields": [{"key": "strength", "label": "1. أهم نقطة قوة تميزك فعلياً (Strength)", "type": "text", "default": "جودة تصنيع ممتازة وسمعة أمانة وسط التجار"}, {"key": "weakness", "label": "2. أكبر نقطة ضعف داخلية معطلاك (Weakness)", "type": "text", "default": "الاعتماد على الدفاتر الورقية وعدم وجود متابعة مبيعات رقمية"}, {"key": "opportunity", "label": "3. أقرب فرصة سوقية تقدر تقتنصها (Opportunity)", "type": "text", "default": "التوريد المباشر لتجار المحافظات التانية أونلاين"}, {"key": "threat", "label": "4. أخطر تهديد خارجي قلقان منه (Threat)", "type": "text", "default": "تذبذب أسعار الخامات ودخول منافسين أونلاين بقوة"}], "steps": ["اليوم: استغل نقطة قوتك الحالية فوراً لاقتناص الفرصة الأقرب بدل انتظار الكمال.", "هذا الأسبوع: عالج نقطة الضعف الداخلية بأبسط نظام رقمي قبل ما تتحول لنزيف مالي مع التوسع.", "خلال 30 يوم: حوّط ضد التهديد الخارجي بتسعير مرن ومراجعة تكلفة أسبوعية."]}, {"id": "pestel", "badge": "درع الحماية ضد تقلبات الأسعار", "titleAr": "تحليل PESTEL لتقلبات السوق وأسعار الخامات", "titleEn": "PESTEL Macro & Cost-Shock Shield", "howToUse": "دخّل قطاع نشاطك، ونسبة الزيادة الأخيرة في تكاليف الخامات أو التشغيل (%)، وهل بتسعّر تشغيلاتك بسيستم لحظي ولا يدوي.", "whenToUse": "لما أسعار الخامات أو الشحن أو الضرائب تتغير بسرعة وتكتشف إنك بتبيع بسعر قديم مبيغطيش تكلفة إحلال البضاعة الجديدة!", "exampleAr": "مصنع مستحضرات زادت خاماته 22% وكان بيسعّر بالبركة على ورق قديم، فكان بياكل من رأس ماله؛ بعد ربط معادلة التصنيع (BOM) بسعر الخامة اللحظي حمى هامشه بالكامل.", "calcType": "pestel", "fields": [{"key": "industry", "label": "1. قطاع النشاط أو الصناعة", "type": "text", "default": "تصنيع وتعبئة منتجات غذائية ومنظفات"}, {"key": "cost_shock", "label": "2. نسبة زيادة تكاليف الخامات والتشغيل مؤخراً (%)", "type": "number", "default": "22"}, {"key": "tech_readiness", "label": "3. طريقة حساب تكلفة الوحدة حالياً (يدوي / إكسيل / سيستم BOM)", "type": "text", "default": "حساب يدوي قديم مبيتحدثش مع كل فاتورة خامات"}], "steps": ["اليوم: احسب تكلفة البضاعة على «سعر الإحلال الجديد للخامة» مش على سعر الفاتورة القديمة عشان متاكلش رأس مالك.", "هذا الأسبوع: اربط تسعير كل تشغيلة بمعادلة تصنيع واضحة شاملة التعبئة والهالك الفعلي.", "خلال 30 يوم: التزم بمراجعة التوافق الضريبي والفواتير لتجنب أي غرامات مفاجئة."]}, {"id": "porters_five", "badge": "فك ضغط الموردين وحرق الأسعار", "titleAr": "قوى بورتر الخمسة لحماية هامش الربح (Porter's 5 Forces)", "titleEn": "Porter's 5 Forces Margin Defender", "howToUse": "قيّم من 1 إلى 10 درجة تحكم الموردين فيك، وشدة حرق الأسعار بين المنافسين، واكتب الميزة اللي تخلي الزبون يتمسك بيك.", "whenToUse": "لما تلاقي نفسك مضغوط من الناحيتين: المورد بيرفع عليك السعر من فوق، والمنافس بيحرق السعر للزبون من تحت.", "exampleAr": "تاجر قطع غيار ضغط الموردين عنده 8/10 وحرق الأسعار 8/10: الحل كان تنويع موردين بديلين + تقديم ضمان توافر وفحص فني خلاه يبيع بهامش أعلى 12% من حارقي الأسعار.", "calcType": "porters_five", "fields": [{"key": "supplier_pressure", "label": "1. درجة تحكم الموردين في أسعارك وتوريدك (من 1 إلى 10)", "type": "number", "default": "7"}, {"key": "rivalry_score", "label": "2. شدة حرق الأسعار بين المنافسين في سوقك (من 1 إلى 10)", "type": "number", "default": "8"}, {"key": "unique_value", "label": "3. القيمة اللي تخلي الزبون يفضّلك غير السعر الأرخص", "type": "text", "default": "توافر الأصناف الأصلية فوراً وضمان الاستبدال السريع"}], "steps": ["اليوم: امنع الاعتماد على مورد وحيد لأي خامة أو صنف يمثل أكتر من 30% من مبيعاتك.", "هذا الأسبوع: اربط العميل بخدمة ما بعد البيع وسهولة الطلب عشان تكلفة انتقاله لمنافس تبقى عالية.", "خلال 30 يوم: راجع هامش ربح كل صنف وركّز على الأصناف التخصصية الأقل عرضة لحرق الأسعار."]}, {"id": "lean_canvas", "badge": "اختبار أي مشروع بأقل تكلفة", "titleAr": "اللوحة الرشيقة للمشاريع والخدمات (Lean Canvas)", "titleEn": "Lean Startup Validation Canvas", "howToUse": "حدد أهم مشكلة هتحلها للعميل، وأبسط حل يشتغل فوراً، وميزتك التنافسية الخاصة، وتكلفة اختبار أول نسخة.", "whenToUse": "قبل ما تجمد تحويشة عمرك في ديكورات أو بضاعة أو برمجة ضخمة من غير ما تختبر السوق بدليل شرائي حقيقي.", "exampleAr": "بدل صرف 80,000 ج.م في تجهيز مطبخ مركزي كبير، المؤسس بدأ بـ Lean Canvas واختبر 3 وجبات اشتراك أسبوعي مع 25 موظف شركات بميزانية 2,500 ج.م وأثبت الربحية أولاً.", "calcType": "lean_canvas", "fields": [{"key": "top_problem", "label": "1. المشكلة رقم 1 المؤلمة عند شريحة العملاء", "type": "text", "default": "صعوبة متابعة المواعيد والتحصيل في المراكز التعليمية والعيادات"}, {"key": "simple_solution", "label": "2. أبسط حل عملي يشتغل هذا الأسبوع", "type": "text", "default": "صفحة حجز بسيطة + تذكير وتأكيد تلقائي على واتساب"}, {"key": "unfair_edge", "label": "3. ميزتك الخاصة اللي صعب تتقلد بسرعة (خبرة / علاقات)", "type": "text", "default": "علاقة مباشرة وثقة مع 35 مركز وعيادة في إسكندرية"}, {"key": "test_budget_egp", "label": "4. ميزانية اختبار السوق لمدة 14 يوم (ج.م)", "type": "number", "default": "1500"}], "steps": ["اليوم: اختصر فكرتك في حل مشكلة واحدة حادة لشريحة واحدة محددة.", "هذا الأسبوع: بيع النموذج الأولي لـ 5 عملاء حقيقيين قبل تجميد أي رأس مال ثابت.", "خلال 30 يوم: ابنِ التوسع من إيرادات العملاء الأوائل (Profit First) مش من الديون."]}, {"id": "bmc", "badge": "خريطة البيزنس الكاملة في صفحة", "titleAr": "نموذج العمل التجاري الشامل (Business Model Canvas - BMC)", "titleEn": "Business Model Canvas Architect", "howToUse": "دخّل القيمة الأساسية اللي بتقدمها، وقنوات الوصول والبيع، وطريقة تحصيل الإيراد، ومتوسط الإيراد الشهري المستهدف.", "whenToUse": "لترتيب أركان الشركة القائمة أو الجديدة بحيث تكون قنوات البيع ومصادر الدخل وهيكل التكاليف مترابطين بوضوح.", "exampleAr": "شركة صيانة حولت نموذج عملها من «تصليح بالقطعة عند العطل» إلى «عقود صيانة وقائية سنوية للشركات» فحولت دخلها المتقطع إلى إيراد متكرر مضمون.", "calcType": "bmc", "fields": [{"key": "value_prop", "label": "1. القيمة الأساسية اللي بيدفع عشانها العميل", "type": "text", "default": "أنظمة تشغيل ومخازن أوفلاين تمنع العجز وتشتغل على أضعف جهاز"}, {"key": "channels", "label": "2. قنوات الوصول للعميل وإغلاق البيعة", "type": "text", "default": "الموقع الرسمي + أدوات تشخيص مجانية EXE + متابعة تليجرام/واتساب"}, {"key": "revenue_model", "label": "3. نموذج الإيراد (ترخيص سنوي / اشتراك شهري / باقات)", "type": "text", "default": "ترخيص تأسيس + اشتراك دعم وتحديثات شهري"}, {"key": "target_rev_egp", "label": "4. الإيراد الشهري المستهدف من النموذج (ج.م)", "type": "number", "default": "50000"}], "steps": ["اليوم: تأكد إن عندك قناة جذب مجانية أو منخفضة التكلفة تغذي مسار المبيعات باستمرار.", "هذا الأسبوع: ضيف مكون «إيراد متكرر» (صيانة / تجديد / توريد دوري) بجانب البيعة الفردية.", "خلال 30 يوم: راجع نسبة التكلفة الثابتة للإيراد بحيث يظل هامش الربح الصافي آمناً فوق 50%."]}, {"id": "bcg", "badge": "تحرير السيولة المحبوسة في المخزن", "titleAr": "مصفوفة BCG لتصفية المخزون الراكد وتعظيم الأصناف الرابحة", "titleEn": "BCG Inventory & Portfolio Matrix", "howToUse": "دخّل أسرع صنف بيجيب كاش يومي، وقيمة البضاعة الراكدة في المخزن بالجنيه، وإجمالي عدد الأصناف عندك.", "whenToUse": "لما يكون عندك بضاعة بمئات الآلاف على الرفوف بس معندكش سيولة كاش تشتري بيها النواقص السريعة اللي الزبون بيسأل عليها!", "exampleAr": "سوبرماركت عنده 35,000 ج.م أصناف راكدة بقالها 5 شهور: عمل عروض تصفية مدمجة حرر بيها 28,000 ج.م كاش في أسبوعين وضخهم في الأصناف النجمية سريعة الدوران.", "calcType": "bcg", "fields": [{"key": "star_item", "label": "1. الأصناف النجمية الأسرع دوراناً وطلباً يومياً", "type": "text", "default": "الأصناف الاستهلاكية اليومية ومستلزمات التشغيل السريعة"}, {"key": "dead_stock_egp", "label": "2. القيمة التقريبية للبضاعة الراكدة في المخزن حالياً (ج.م)", "type": "number", "default": "35000"}, {"key": "sku_count", "label": "3. إجمالي عدد الأصناف (SKUs) في المحل أو المصنع", "type": "number", "default": "450"}], "steps": ["اليوم: امنع تماماً إعادة شراء أي صنف لم يتحرك منذ 60 يوماً مهما كان خصم المورد مغرياً.", "هذا الأسبوع: صفِّ البضاعة الراكدة بدمجها في عروض باقات لتحرير الكاش المحبوس فوراً.", "خلال 30 يوم: وجّه 80% من سيولة المشتريات لأعلى 20% من الأصناف التي تولد التدفق النقدي اليومي."]}, {"id": "raci", "badge": "الحل السحري للشركات والمصانع العائلية", "titleAr": "مصفوفة المسؤوليات وفض اشتباك الشركات العائلية (RACI)", "titleEn": "RACI Family-Business & Team Matrix", "howToUse": "حدد العملية اللي فيها تداخل أو إحراج (زي المخزن أو الخزنة)، ومين بينفذ بإيده (R)، ومين صاحب القرار والمحاسبة (A).", "whenToUse": "في الفاميلي بيزنس («إدارة الحاج والأخوات والقرايب») أو أي فريق فيه جملة «افتكرت فلان عملها» أو إحراج من المراجعة الحسابية.", "exampleAr": "مصنع عائلي كان فيه إحراج في مراجعة منصرف الخامات بين الأخوات؛ بتطبيق مصفوفة RACI بقى السيستم هو اللي بيطلع التقرير اليومي للحاج أوتوماتيك بدون زعل ولا حساسية.", "calcType": "raci", "fields": [{"key": "core_process", "label": "1. العملية اللي فيها تداخل أو إحراج حالياً", "type": "text", "default": "صرف الخامات من المخزن وتقفيل حسابات المبيعات اليومية"}, {"key": "doer_role", "label": "2. المنفّذ المباشر يومياً بإيده (Responsible - R)", "type": "text", "default": "أمين المخزن ومسؤول الوردية"}, {"key": "owner_role", "label": "3. صاحب الاعتماد والمحاسبة النهائي (Accountable - A)", "type": "text", "default": "الحاج / المدير العام (شخص واحد فقط لا غير)"}], "steps": ["اليوم: طبّق القاعدة الذهبية لـ RACI: كل عملية ليها مسؤول اعتماد نهائي (A) «شخص واحد فقط»؛ لو اتنين مسؤولين يعني محدش مسؤول!", "هذا الأسبوع: خلّي المراجعة على «تقرير رقمي محايد» بدل العتاب الشخصي للحفاظ على الود والأصول العائلية.", "خلال 30 يوم: افصل صلاحيات الإدخال اليومي عن صلاحيات تعديل الأسعار أو حذف الفواتير."]}, {"id": "risk_matrix", "badge": "منع المفاجآت قبل وقوعها", "titleAr": "مصفوفة تقييم المخاطر وخطط الطوارئ (Risk Assessment Matrix)", "titleEn": "Operational & Financial Risk Matrix", "howToUse": "اكتب أخطر احتمال يهدد استمرار الشغل، واحتمال حدوثه (1-5)، وشدة خسارته لو حصل (1-5)، والخسارة المالية المقدرة بالجنيه.", "whenToUse": "لتأمين المحل أو المصنع أو السيرفر ضد الكوارث المتكررة: قطع الإنترنت/الكهرباء، ضياع داتا الحسابات، غياب موظف وحيد، أو تعطل مورد.", "exampleAr": "صيدلية وسوبرماركت اعتمدوا على برنامج سحابي بس، ولما النت قطع يوم الخميس بالليل وقف البيع 4 ساعات وخسروا 12,000 ج.م؛ مصفوفة المخاطر أمنتهم بنظام أوفلاين ونسخ احتياطي مشفر.", "calcType": "risk_matrix", "fields": [{"key": "risk_name", "label": "1. الخطر الرئيسي المحتمل في التشغيل أو الماليات", "type": "text", "default": "انقطاع الإنترنت وقت ذروة البيع أو تلف جهاز الحسابات بدون نسخة احتياطية"}, {"key": "likelihood_1_5", "label": "2. احتمالية الحدوث (من 1 نادر إلى 5 متكرر جداً)", "type": "number", "default": "4"}, {"key": "impact_1_5", "label": "3. شدة التأثير لو حصل (من 1 بسيط إلى 5 يشل الشغل)", "type": "number", "default": "5"}, {"key": "loss_if_hit_egp", "label": "4. الخسارة المقدرة في المرة الواحدة لو وقع الخطر (ج.م)", "type": "number", "default": "12000"}], "steps": ["اليوم: أي خطر حاصل ضربه (الاحتمال × الأثر) ≥ 12 هو خطر أحمر حرج لازم له بديل فوري النهارده.", "هذا الأسبوع: فعّل قاعدة العمل Offline-First والنسخ الاحتياطي التلقائي المشفر خارج الجهاز الرئيسي.", "خلال 30 يوم: درّب بديلاً ثانياً على كل مهمة حرجة عشان الشغل ميتشلش لو غاب شخص واحد."]}, {"id": "operations_plan", "badge": "للمحلات والسوبرماركت والصيدليات", "titleAr": "فحص كفاءة التشغيل اليومي والكاشير الأوفلاين (Operations Audit)", "titleEn": "Daily POS & Inventory Efficiency Audit", "howToUse": "دخّل عدد نقاط البيع أو الفروع، ومتوسط عدد الفواتير يومياً، والساعات الضايعة كل يوم في تقفيل الدرج والجرد اليدوي.", "whenToUse": "لما تقفيل الوردية ياخد ساعتين كل ليلة مع فرق حسابات، أو البيع يبطأ وقت الزحمة بسبب التسجيل اليدوي.", "exampleAr": "محل بيطلع 140 فاتورة يومياً وبيهدّر ساعتين كل ليلة في التقفيل والجرد (= 52 ساعة شهرياً): بعد التحول لباركود أوفلاين بقى التقفيل في 3 دقائق بدقة 100%.", "calcType": "operations_plan", "fields": [{"key": "pos_count", "label": "1. عدد نقاط البيع أو الفروع الحالية", "type": "number", "default": "1"}, {"key": "daily_invoices", "label": "2. متوسط عدد الفواتير والعملاء يومياً", "type": "number", "default": "140"}, {"key": "hours_wasted_day", "label": "3. ساعات مهدرة يومياً في الجرد وتقفيل الدرج يدوياً", "type": "number", "default": "2"}], "steps": ["اليوم: احصر الأصناف الأكثر مبيعاً وفعّل تكويد الباركود وحد الطلب الأدنى للنواقص.", "هذا الأسبوع: افصل درج كل وردية بصلاحية مستخدم مستقلة وتقرير تقفيل آلي.", "خلال 30 يوم: شغّل نظام نقاط بيع Offline-First يشتغل بسرعة 0ms حتى لو سلك الراوتر مفصول."]}, {"id": "gantt", "badge": "خطة إطلاق منضبطة بدون مطّ", "titleAr": "جدول التنفيذ الزمني السريع (Gantt Launch Roadmap)", "titleEn": "Rapid Launch Gantt Planner", "howToUse": "اكتب المشروع أو النظام اللي عايز تطلقه، وعايز تطلع لايف في كام أسبوع، وأكتر عنق زجاجة بيعطلك عادةً.", "whenToUse": "لما المشروع يفضل يتأجل من شهر لشهر بسبب غياب جدول أسابيع واضح محدد المخرجات.", "exampleAr": "إطلاق متجر + سيستم مخزن كان متعطل 3 شهور؛ بتقسيمه على أسبوعين (الأسبوع 1: استيراد أهم 100 صنف وتشغيل الكاشير • الأسبوع 2: فتح الطلب على واتساب) طلع لايف في 14 يوم.", "calcType": "gantt", "fields": [{"key": "launch_what", "label": "1. المشروع أو النظام المطلوب إطلاقه", "type": "text", "default": "تشغيل سيستم المخازن والكاشير + صفحة الطلب على واتساب"}, {"key": "weeks_avail", "label": "2. المدة المستهدفة للإطلاق الفعلي (بالأسابيع)", "type": "number", "default": "2"}, {"key": "bottleneck", "label": "3. أكبر عنق زجاجة بيعطّل التنفيذ عادةً", "type": "text", "default": "انتظار إدخال كل الأصناف والصور دفعة واحدة قبل البدء"}], "steps": ["اليوم: طبّق قاعدة 80/20 — ابدأ بإدخال أهم 20% من الأصناف اللي بتعمل 80% من المبيعات واطلع لايف.", "هذا الأسبوع: قسّم المدة إلى محطات تسليم أسبوعية ثابتة لا يُسمح بتجاوزها.", "خلال 30 يوم: كمّل باقي التحسينات التجميلية بعد ما يبدأ النظام الفعلي في تحصيل الإيرادات."]}, {"id": "balanced_scorecard", "badge": "كشف صحة الشركة من 100%", "titleAr": "بطاقة الأداء المتوازن للشركة (Balanced Scorecard — 4 زوايا)", "titleEn": "4-Angle Company Health Scorecard", "howToUse": "قيّم شركتك بصراحة من 1 إلى 10 في 4 زوايا: وضوح الحسابات، رضا وسرعة خدمة العملاء، انضباط المخزن والتشغيل، واعتماد الشغل على سيستم مش فرد.", "whenToUse": "لكشف الحلقة الأضعف اللي ساجنة نمو شركتك ومخلياك شغال بإيدك 14 ساعة في اليوم بدون قدرة على التوسع.", "exampleAr": "شركة جابت 7/10 في العملاء بس 3/10 في الاعتماد على سيستم (لو صاحب الشغل غاب يومين الدنيا بتقف): التقرير حدد أولوية الشهر في توثيق وأتمتة التشغيل اليومي.", "calcType": "balanced_scorecard", "fields": [{"key": "fin_score", "label": "1. زاوية الماليات: وضوح صافي الربح والسيولة لحظياً (من 1 إلى 10)", "type": "number", "default": "5"}, {"key": "cust_score", "label": "2. زاوية العملاء: سرعة الرد والرضا وتكرار الشراء (من 1 إلى 10)", "type": "number", "default": "7"}, {"key": "ops_score", "label": "3. زاوية التشغيل: انضباط المخزن والفواتير بدون هالك (من 1 إلى 10)", "type": "number", "default": "4"}, {"key": "team_score", "label": "4. زاوية النظام: الشغل ماشي بسيستم حتى لو إنت مش موجود (من 1 إلى 10)", "type": "number", "default": "3"}], "steps": ["اليوم: ركّز طاقتك هذا الشهر على أضعف زاوية فقط لأنها السقف اللي بيمنع باقي الزوايا من النمو.", "هذا الأسبوع: حوّل مهمة متكررة بتعملها بإيدك يومياً إلى إجراء قياسي أو أداة مؤتمتة.", "خلال 30 يوم: أعد قياس المؤشر الرباعي لرفع صحة الشركة فوق 75% قبل فتح فرع أو خط جديد."]}];
+let curIdx = 0;
+let latestSummary = '';
+
+function parseNum(raw, fb) {
+  if (!raw) return fb;
+  const norm = String(raw).replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]).replace(/[^0-9.\-]/g, '');
+  const v = parseFloat(norm);
+  return isNaN(v) ? fb : v;
+}
+const fmt = n => Math.round(n).toLocaleString('en-US');
+
+function computeReport(tool, inp) {
+  const ct = tool.calcType;
+  let badge = 'تشخيص تنفيذي مكتمل', metrics = [], diag = '';
+  if (ct === 'break_even') {
+    const fc = Math.max(100, parseNum(inp.fixed_costs_egp, 21000));
+    const pr = Math.max(5, parseNum(inp.unit_price_egp, 400));
+    const uc = Math.max(0, parseNum(inp.unit_cost_egp, 260));
+    const m = Math.max(1, pr - uc), pct = (m / pr) * 100;
+    const units = Math.ceil(fc / m);
+    badge = pct >= 30 ? 'هامش ربح صحي وقابل للتوسع' : 'هامش حساس يحتاج ضبط الهالك والتسعير';
+    metrics = [
+      `هامش الربح الصافي في الفاتورة/القطعة: ${fmt(m)} ج.م (${pct.toFixed(1)}%)`,
+      `نقطة التعادل الشهرية لتغطية كل المصاريف: ${fmt(units)} فاتورة (مبيعات ${fmt(units * pr)} ج.م)`,
+      `التارجت اليومي الآمن (على 26 يوم عمل): ${(units / 26).toFixed(1)} فاتورة يومياً`
+    ];
+    diag = `أي فاتورة بعد الفاتورة رقم (${fmt(units)}) في الشهر هي صافي ربح حلال يدخل خزنتك؛ وأي عجز درج أو هالك خامات غير مسجل بيرفع نقطة التعادل عليك في الخفاء!`;
+  } else if (ct === 'roi_calc') {
+    const inv = Math.max(100, parseNum(inp.investment_egp, 5900));
+    const gain = Math.max(100, parseNum(inp.monthly_saved_or_gained_egp, 4500));
+    const days = Math.max(3, Math.round((inv / gain) * 30));
+    const netYr = (gain * 12) - inv;
+    badge = days <= 60 ? 'استرداد سريع جداً وعائد مرتفع' : 'عائد استثماري موجب ومستقر';
+    metrics = [
+      `فترة استرداد تكلفة الاستثمار بالكامل: خلال ${days} يوم تشغيل فقط!`,
+      `صافي الوفر والمكسب في السنة الأولى بعد خصم التكلفة: +${fmt(netYr)} ج.م`,
+      `نسبة العائد السنوي على الاستثمار (ROI): ${fmt((netYr / inv) * 100)}%`
+    ];
+    diag = `تأجيل القرار شهر واحد معناه نزيف مستمر قدره (${fmt(gain)} ج.م)، بينما الخطوة بترجّع تمنها بالكامل في (${days} يوم).`;
+  } else if (ct === 'budget_cashflow') {
+    const cin = Math.max(0, parseNum(inp.cash_in_egp, 85000));
+    const cout = Math.max(100, parseNum(inp.cash_out_egp, 78000));
+    const ar = Math.max(0, parseNum(inp.overdue_ar_egp, 45000));
+    const res = Math.max(0, parseNum(inp.cash_reserve_egp, 40000));
+    const net = cin - cout;
+    badge = net >= 0 ? 'تدفق نقدي موجب (+)' : 'تحذير: عجز سيولة نقدية (-)';
+    metrics = [
+      `صافي التدفق النقدي الشهري الفعلي: ${net >= 0 ? '+' : ''}${fmt(net)} ج.م/شهرياً`,
+      `سيولة معطلة في مديونيات العملاء بالخارج: ${fmt(ar)} ج.م`,
+      `معامل أمان الخزنة الحالي (Cash Runway): يكفي تغطية ${(res / cout).toFixed(1)} شهر تشغيل`
+    ];
+    diag = net < 0 ? `الشركة بتصرف كاش أسرع من التحصيل! الأولوية لتحصيل المديونيات المتأخرة (${fmt(ar)} ج.م).` : `التدفق النقدي موجب، واسترداد المديونيات المتأخرة (${fmt(ar)} ج.م) يضاعف أمان الخزنة فوراً.`;
+  } else if (ct === 'customer_journey') {
+    const msgs = Math.max(5, parseNum(inp.daily_msgs, 70));
+    const delay = Math.max(1, parseNum(inp.reply_delay_min, 45));
+    const ord = Math.max(30, parseNum(inp.avg_order_egp, 250));
+    const rate = delay <= 5 ? 0.08 : (delay <= 30 ? 0.22 : 0.38);
+    const recDay = Math.max(1, Math.round(msgs * 0.15 * rate));
+    const recMo = recDay * ord * 26;
+    badge = delay > 15 ? 'تنبيه: تسريب رسائل مرتفع بسبب التأخير' : 'سرعة استجابة جيدة قابلة للأتمتة';
+    metrics = [
+      `زمن التأخير الحالي في الرد: ${fmt(delay)} دقيقة (نسبة برود الرسائل ~${fmt(rate * 100)}%)`,
+      `بيعات إضافية يمكن إنقاذها بالرد الفوري (<10 ثوانٍ): ~${recDay} بيعة يومياً`,
+      `صافي ربح شهري مسترد من نفس رسائلك الحالية: +${fmt(recMo)} ج.م/شهرياً`
+    ];
+    diag = `عندك حوالي (${fmt(recMo)} ج.م شهرياً) بتضيع في فجوة الـ ${fmt(delay)} دقيقة تأخير قبل ما تفكر تزود ميزانية الإعلانات!`;
+  } else if (ct === 'unit_economics') {
+    const sp = Math.max(100, parseNum(inp.ad_spend_egp, 6000));
+    const won = Math.max(1, parseNum(inp.customers_won, 30));
+    const ltv = Math.max(30, parseNum(inp.net_profit_per_customer_egp, 550));
+    const cac = sp / won, ratio = ltv / Math.max(1, cac), net = (won * ltv) - sp;
+    badge = ratio >= 3 ? 'حملة رابحة جداً (جاهزة للتكبير)' : (ratio >= 1.7 ? 'حملة رابحة تحتاج رفع الإغلاق' : 'خطر حرق إعلانات!');
+    metrics = [
+      `تكلفة اكتساب العميل الفعلي الواحد (CAC): ${fmt(cac)} ج.م`,
+      `معامل كفاءة الإعلان (LTV : CAC): ${ratio.toFixed(2)}x`,
+      `صافي ربح الحملة بعد خصم الإعلانات: ${net >= 0 ? '+' : ''}${fmt(net)} ج.م`
+    ];
+    diag = `أسرع رافعة لمضاعفة عائد الإعلان بدون زيادة الميزانية هي الرد الفوري في أول 10 ثوانٍ وإعادة البيع على واتساب.`;
+  } else if (ct === 'gap_analysis') {
+    const cur = Math.max(0, parseNum(inp.current_monthly_egp, 20000));
+    const trg = Math.max(cur + 500, parseNum(inp.target_monthly_egp, 50000));
+    const pps = Math.max(20, parseNum(inp.profit_per_sale_egp, 500));
+    const gap = trg - cur, mo = Math.ceil(gap / pps);
+    badge = 'خطة سد الفجوة محسوبة بدقة';
+    metrics = [
+      `الفجوة المالية الشهرية المطلوب سدها: ${fmt(gap)} ج.م/شهرياً`,
+      `إجمالي البيعات الإضافية المطلوبة شهرياً: ${fmt(mo)} بيعة`,
+      `التارجت اليومي الهادئ لسد الفجوة (26 يوم): +${(mo / 26).toFixed(1)} بيعة إضافية يومياً فقط!`
+    ];
+    diag = `تفكيك الفجوة وضح إنك محتاج (+${(mo / 26).toFixed(1)} بيعة في اليوم بس) بأتمتة المتابعة ومنع ضياع العملاء.`;
+  } else if (ct === 'fishbone') {
+    const leak = Math.max(0, parseNum(inp.monthly_leak_egp, 9500));
+    badge = leak >= 5000 ? 'نزيف تشغيلي يحتاج تدخل فوري' : 'فرصة تحسين تشغيلي مباشر';
+    metrics = [
+      `المشكلة المرصودة: ${inp.problem}`,
+      `السبب البشري: ${inp.people_cause} | نقطة العمى: ${inp.process_cause}`,
+      `تكلفة ترك المشكلة بدون حل: ~${fmt(leak)} ج.م شهرياً (${fmt(leak * 12)} ج.م سنوياً!)`
+    ];
+    diag = `تشخيص عظمة السمكة يؤكد أن التسجيل اليدوي يصنع نقطة عمى تسرّب (${fmt(leak * 12)} ج.م سنوياً) في الخفاء.`;
+  } else if (ct === 'risk_matrix') {
+    const l = Math.min(5, Math.max(1, Math.round(parseNum(inp.likelihood_1_5, 4))));
+    const im = Math.min(5, Math.max(1, Math.round(parseNum(inp.impact_1_5, 5))));
+    const loss = Math.max(0, parseNum(inp.loss_if_hit_egp, 12000));
+    const sc = l * im;
+    badge = (sc >= 15 ? 'خطر أحمر حرج' : (sc >= 8 ? 'خطر برتقالي متوسط' : 'خطر منخفض')) + ` — ${sc}/25`;
+    metrics = [
+      `الخطر محل الفحص: ${inp.risk_name}`,
+      `درجة الخطورة المركبة (الاحتمال ${l} × الأثر ${im}): ${sc} من 25`,
+      `الخسارة المتوقعة في الواقعة الواحدة: ${fmt(loss)} ج.م`
+    ];
+    diag = `تشغيل أنظمة Offline-First ونسخ احتياطي يومي مشفر يمنع شلل الشغل ويحميك من خسارة الـ (${fmt(loss)} ج.م).`;
+  } else {
+    metrics = tool.fields.map(f => `${f.label}: ${inp[f.key]}`);
+    diag = `بناءً على مدخلات (${tool.titleAr})، أقصر طريق لتحويل الخطة لمكسب حقيقي هو ربطها بمسار تشغيل يومي يُقاس بالأرقام كل أسبوع.`;
+  }
+  return { badge, metrics, diag, steps: tool.steps };
+}
+
+function selectTool(idx, autoSample) {
+  curIdx = idx;
+  const t = TOOLS[idx];
+  document.getElementById('countPill').textContent = `أدوات الحزمة: ${TOOLS.length} أداة تشخيصية`;
+  document.getElementById('sidebarList').innerHTML =
+    `<div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:10px;">اختر الأداة المطلوبة (${TOOLS.length}):</div>` +
+    TOOLS.map((item, i) => `
+      <div class="tool-item ${i === idx ? 'active' : ''}" onclick="selectTool(${i}, false)">
+        <strong>${i + 1}. ${item.titleAr}</strong>
+        <span>✦ ${item.badge}</span>
+      </div>`).join('');
+
+  document.getElementById('tBadge').textContent = `✦ ${t.badge}  |  ${t.titleEn}`;
+  document.getElementById('tTitle').textContent = t.titleAr;
+  document.getElementById('gHow').textContent = t.howToUse;
+  document.getElementById('gWhen').textContent = t.whenToUse;
+  document.getElementById('gEx').textContent = t.exampleAr;
+
+  document.getElementById('fieldsHost').innerHTML = t.fields.map((f, i) => `
+    <div class="field ${(t.fields.length % 2 === 1 && i === t.fields.length - 1) ? 'full' : ''}">
+      <label for="f_${f.key}">${f.label}</label>
+      <input id="f_${f.key}" value="${autoSample ? f.default : ''}" placeholder="${f.default}" />
+    </div>`).join('');
+
+  if (autoSample) runCalc();
+  else document.getElementById('reportCard').classList.remove('show');
+}
+
+function fillSample() {
+  const t = TOOLS[curIdx];
+  t.fields.forEach(f => { document.getElementById('f_' + f.key).value = f.default; });
+  runCalc();
+}
+
+function runCalc() {
+  const t = TOOLS[curIdx];
+  const inp = {};
+  t.fields.forEach(f => {
+    const v = (document.getElementById('f_' + f.key).value || '').trim();
+    inp[f.key] = v || f.default;
+  });
+  const rep = computeReport(t, inp);
+  document.getElementById('rHealth').textContent = rep.badge;
+  document.getElementById('rMetrics').innerHTML = rep.metrics.map(m => `<div class="metric-row">• ${m}</div>`).join('');
+  document.getElementById('rDiag').textContent = rep.diag;
+  document.getElementById('rSteps').innerHTML = rep.steps.map(s => `<li>${s}</li>`).join('');
+  document.getElementById('reportCard').classList.add('show');
+  latestSummary = `[تقرير ${t.titleAr}]\n• التقييم: ${rep.badge}\n• ${rep.metrics.join('\n• ')}\n• التشخيص: ${rep.diag}`;
+}
+
+function copyToAbkrino() {
+  if (!latestSummary) runCalc();
+  if (navigator.clipboard) navigator.clipboard.writeText(latestSummary).catch(() => {});
+  document.getElementById('statusBar').textContent = '📋 تم نسخ ملخص التقرير للحافظة! جاري فتح استوديو عبقرينو...';
+  window.open('https://www.abkrino.app/planning.html?tool=' + TOOLS[curIdx].id, '_blank');
+}
+
+selectTool(0, true);
+</script>
+</body>
+</html>
