@@ -1,0 +1,4 @@
+@echo off
+echo Building abkrino-strategy-ops-finance.exe ...
+"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /optimize+ /target:winexe /out:"abkrino-strategy-ops-finance.exe" /win32icon:"assets\abkrino.ico" /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\PresentationFramework.dll" /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\PresentationCore.dll" /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\WindowsBase.dll" /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.Xaml.dll" /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.Drawing.dll" /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\ReachFramework.dll" /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\System.Printing.dll" "src\Program.cs"
+if %ERRORLEVEL% EQU 0 echo [OK] Built abkrino-strategy-ops-finance.exe
