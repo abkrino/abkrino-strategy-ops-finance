@@ -1,4 +1,11 @@
 *.pdb
 *.tmp
+*.dmg
+*.AppImage
+*.deb
+*.msi
+*.zip
+dist_macos/
+dist_linux/
 __pycache__/
 .vs/

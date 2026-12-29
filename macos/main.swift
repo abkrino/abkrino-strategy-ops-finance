@@ -6,7 +6,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDe
     var webView: WKWebView!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let rect = NSRect(x: 0, y: 0, width: 1280, height: 820)
+        let rect = NSRect(x: 0, y: 0, width: 1320, height: 860)
         window = NSWindow(
             contentRect: rect,
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -14,8 +14,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDe
             defer: false
         )
         window.center()
-        window.title = "برنامج عبقرينو للتحليل الاستراتيجي والتشغيل والماليات — ABKRINO Offline-First Suite v1.0.0"
-        window.minSize = NSSize(width: 940, height: 640)
+        window.title = "برنامج عبقرينو للتحليل الاستراتيجي والتشغيل والماليات — ABKRINO Offline-First Suite v1.1.0"
+        window.minSize = NSSize(width: 960, height: 660)
         window.backgroundColor = NSColor(calibratedRed: 0.024, green: 0.067, blue: 0.102, alpha: 1.0)
 
         let cfg = WKWebViewConfiguration()

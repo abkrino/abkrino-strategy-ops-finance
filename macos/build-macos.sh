@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SLUG="abkrino-strategy-ops-finance"
-VER="1.0.0"
+VER="1.1.0"
 APP_DIR="dist_macos/${SLUG}.app"
 CONTENTS="${APP_DIR}/Contents"
 MACOS_BIN="${CONTENTS}/MacOS"
@@ -11,14 +11,12 @@ RES_DIR="${CONTENTS}/Resources"
 rm -rf dist_macos
 mkdir -p "${MACOS_BIN}" "${RES_DIR}"
 
-# 1. Compile Universal macOS Binary (Apple Silicon arm64 + Intel x86_64)
 swiftc -O -target arm64-apple-macos11.0 macos/main.swift -framework Cocoa -framework WebKit -o "dist_macos/${SLUG}_arm64"
 swiftc -O -target x86_64-apple-macos11.0 macos/main.swift -framework Cocoa -framework WebKit -o "dist_macos/${SLUG}_x64"
 lipo -create -output "${MACOS_BIN}/${SLUG}" "dist_macos/${SLUG}_arm64" "dist_macos/${SLUG}_x64"
 rm -f "dist_macos/${SLUG}_arm64" "dist_macos/${SLUG}_x64"
 chmod +x "${MACOS_BIN}/${SLUG}"
 
-# 2. Bundle Offline UI & macOS Icon (.icns)
 cp portable/app.html "${RES_DIR}/app.html"
 if [ -f assets/icon-512.png ]; then
   ICONSET="dist_macos/AppIcon.iconset"
@@ -34,7 +32,7 @@ fi
 
 cat > "${CONTENTS}/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList.dtd">
 <plist version="1.0">
 <dict>
   <key>CFBundleExecutable</key><string>${SLUG}</string>
@@ -51,7 +49,6 @@ cat > "${CONTENTS}/Info.plist" <<EOF
 </plist>
 EOF
 
-# Ad-hoc sign Universal App Bundle & Package into clean .DMG
 codesign --force --deep --sign - "${APP_DIR}"
 STAGE="dist_macos/dmg_stage"
 mkdir -p "${STAGE}"
